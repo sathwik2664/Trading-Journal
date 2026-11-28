@@ -1,21 +1,37 @@
 import { formatCurrency } from '../../utils/helpers';
 import { TrendingUp, TrendingDown, Award, AlertTriangle } from 'lucide-react';
 import { useAccount } from '../../context/AccountContext';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 
-const G      = '#00d48a';
-const R      = '#ff4560';
+// ── theme (matches CalendarView) ──────────────────────────────────────────────
+const G     = '#00ff9c';
+const R     = '#ff3b5c';
+const AMBER = '#fbbf24';
+const TXT   = '#c9ffe9';
+const DIM   = '#4b7a69';
+const DIM2  = '#2b4a3f';
+const MONO  = "'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace";
+
+const rgb    = v => (v >= 0 ? '0,255,156' : '255,59,92');
 const pColor = v => (v >= 0 ? G : R);
+const glow   = c => `0 0 12px ${c}55`;
+
+const PANEL_BG = 'linear-gradient(160deg,rgba(9,19,16,.9),rgba(5,9,9,.94))';
 
 // ── primitives ────────────────────────────────────────────────────────────────
 const Card = ({ children, full = false }) => (
   <div
     style={{
-      background:   'linear-gradient(145deg,#12121e,#0e0e18)',
-      border:       '1px solid rgba(255,255,255,0.07)',
-      borderRadius: 12,
+      background:   PANEL_BG,
+      border:       '1px solid rgba(0,255,156,0.13)',
+      borderRadius: 4,
+      boxShadow:    'inset 0 2px 0 rgba(0,255,156,0.22)',
       padding:      '11px 13px',
       gridColumn:   full ? 'span 2' : 'span 1',
       boxSizing:    'border-box',
+      minWidth:     0,
+      fontFamily:   MONO,
+      color:        TXT,
     }}
   >
     {children}
@@ -25,17 +41,18 @@ const Card = ({ children, full = false }) => (
 const Label = ({ children }) => (
   <p style={{
     fontSize:      8.5,
-    color:         '#2e2e48',
+    color:         DIM,
     fontWeight:    700,
-    letterSpacing: '0.07em',
+    letterSpacing: '0.06em',
     textTransform: 'uppercase',
     margin:        '0 0 5px',
+    whiteSpace:    'nowrap',
   }}>
     {children}
   </p>
 );
 
-const Value = ({ children, color = '#dde0ff', size = 17 }) => (
+const Value = ({ children, color = TXT, size = 17 }) => (
   <p style={{
     fontSize:           size,
     fontWeight:         800,
@@ -44,6 +61,8 @@ const Value = ({ children, color = '#dde0ff', size = 17 }) => (
     letterSpacing:      '-0.04em',
     fontVariantNumeric: 'tabular-nums',
     lineHeight:         1,
+    whiteSpace:         'nowrap',
+    textShadow:         glow(color),
   }}>
     {children}
   </p>
@@ -52,8 +71,8 @@ const Value = ({ children, color = '#dde0ff', size = 17 }) => (
 const MiniBar = ({ pct, color }) => (
   <div style={{
     height:       3,
-    background:   'rgba(255,255,255,0.05)',
-    borderRadius: 2,
+    background:   'rgba(0,255,156,0.07)',
+    borderRadius: 1,
     marginTop:    6,
     overflow:     'hidden',
   }}>
@@ -61,7 +80,8 @@ const MiniBar = ({ pct, color }) => (
       height:     '100%',
       width:      `${Math.min(Math.max(pct, 0), 100)}%`,
       background: color,
-      borderRadius: 2,
+      borderRadius: 1,
+      boxShadow:  `0 0 8px ${color}99`,
       transition: 'width 0.55s ease',
     }} />
   </div>
@@ -70,6 +90,7 @@ const MiniBar = ({ pct, color }) => (
 // ─────────────────────────────────────────────────────────────────────────────
 const StatsWidgets = ({ trades }) => {
   const { account } = useAccount();
+  const { isMobile, isStacked } = useBreakpoint();
 
   // ── derived metrics ───────────────────────────────────────────────────
   const winners = trades.filter(t => t.pnl > 0);
@@ -127,14 +148,14 @@ const StatsWidgets = ({ trades }) => {
   const pnlVsStart = account.currentBalance - account.startingBalance;
 
   // profit factor colour
-  const pfColor = profitFactor >= 1.5 ? G : profitFactor >= 1 ? '#f59e0b' : R;
+  const pfColor = profitFactor >= 1.5 ? G : profitFactor >= 1 ? AMBER : R;
 
   return (
     <div style={{
       display:             'grid',
-      gridTemplateColumns: '1fr 1fr',
+      gridTemplateColumns: isStacked && !isMobile ? 'repeat(4, 1fr)' : '1fr 1fr',
       gap:                 8,
-      width:               220,
+      width:               '100%',
       flexShrink:          0,
     }}>
 
@@ -150,13 +171,14 @@ const StatsWidgets = ({ trades }) => {
               fontWeight:         700,
               margin:             '4px 0 0',
               fontVariantNumeric: 'tabular-nums',
+              textShadow:         glow(pColor(pnlVsStart)),
             }}>
               {pnlVsStart >= 0 ? '+' : ''}{formatCurrency(pnlVsStart)} all time
             </p>
           </div>
           {pnlVsStart >= 0
-            ? <TrendingUp  size={17} color={G} style={{ marginTop: 2, flexShrink: 0 }} />
-            : <TrendingDown size={17} color={R} style={{ marginTop: 2, flexShrink: 0 }} />
+            ? <TrendingUp   size={17} color={G} style={{ marginTop: 2, flexShrink: 0, filter: `drop-shadow(0 0 4px ${G}99)` }} />
+            : <TrendingDown size={17} color={R} style={{ marginTop: 2, flexShrink: 0, filter: `drop-shadow(0 0 4px ${R}99)` }} />
           }
         </div>
       </Card>
@@ -166,7 +188,7 @@ const StatsWidgets = ({ trades }) => {
         <Label>Win Rate</Label>
         <Value color={winRate >= 50 ? G : R}>{winRate.toFixed(1)}%</Value>
         <MiniBar pct={winRate} color={winRate >= 50 ? G : R} />
-        <p style={{ fontSize: 8.5, color: '#2a2a46', margin: '4px 0 0', fontWeight: 600 }}>
+        <p style={{ fontSize: 8.5, color: DIM, margin: '4px 0 0', fontWeight: 600 }}>
           {winners.length}W &middot; {losers.length}L
         </p>
       </Card>
@@ -181,17 +203,17 @@ const StatsWidgets = ({ trades }) => {
       {/* ── Expectancy ───────────────────────────────────────────────── */}
       <Card>
         <Label>Expectancy</Label>
-        <Value color={pColor(expectancy)} size={14}>{formatCurrency(expectancy)}</Value>
-        <p style={{ fontSize: 8.5, color: '#2a2a46', margin: '4px 0 0' }}>per trade</p>
+        <Value color={pColor(expectancy)} size={13}>{formatCurrency(expectancy)}</Value>
+        <p style={{ fontSize: 8.5, color: DIM, margin: '4px 0 0' }}>per trade</p>
       </Card>
 
       {/* ── Max Drawdown ──────────────────────────────────────────────── */}
       <Card>
         <Label>Max Drawdown</Label>
-        <Value color={R} size={14}>
+        <Value color={R} size={13}>
           {maxDD > 0 ? `-${formatCurrency(maxDD)}` : '$0.00'}
         </Value>
-        <p style={{ fontSize: 8.5, color: '#2a2a46', margin: '4px 0 0' }}>from peak</p>
+        <p style={{ fontSize: 8.5, color: DIM, margin: '4px 0 0' }}>from peak</p>
       </Card>
 
       {/* ── Avg Win vs Avg Loss — full width ─────────────────────────── */}
@@ -200,20 +222,20 @@ const StatsWidgets = ({ trades }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
           <div style={{ flex: 1 }}>
             <p style={{
-              fontSize: 8.5, color: G, opacity: 0.65,
-              fontWeight: 700, margin: '0 0 2px', letterSpacing: '0.04em',
+              fontSize: 8.5, color: G, opacity: 0.7,
+              fontWeight: 700, margin: '0 0 2px', letterSpacing: '0.06em',
             }}>
               AVG WIN
             </p>
             <Value color={G} size={13}>{formatCurrency(avgWin)}</Value>
           </div>
 
-          <div style={{ width: 1, height: 26, background: 'rgba(255,255,255,0.06)', flexShrink: 0 }} />
+          <div style={{ width: 1, height: 26, background: 'rgba(0,255,156,0.1)', flexShrink: 0 }} />
 
           <div style={{ flex: 1, textAlign: 'right' }}>
             <p style={{
-              fontSize: 8.5, color: R, opacity: 0.65,
-              fontWeight: 700, margin: '0 0 2px', letterSpacing: '0.04em',
+              fontSize: 8.5, color: R, opacity: 0.75,
+              fontWeight: 700, margin: '0 0 2px', letterSpacing: '0.06em',
             }}>
               AVG LOSS
             </p>
@@ -224,13 +246,14 @@ const StatsWidgets = ({ trades }) => {
         {/* ratio bar */}
         {(avgWin + avgLoss) > 0 && (
           <div style={{
-            height: 3, background: `rgba(255,69,96,0.3)`,
-            borderRadius: 2, marginTop: 8, overflow: 'hidden',
+            height: 3, background: 'rgba(255,59,92,0.3)',
+            borderRadius: 1, marginTop: 8, overflow: 'hidden',
           }}>
             <div style={{
               height: '100%',
               width:  `${(avgWin / (avgWin + avgLoss)) * 100}%`,
-              background: G, borderRadius: 2,
+              background: G, borderRadius: 1,
+              boxShadow: `0 0 8px ${G}99`,
               transition: 'width 0.55s ease',
             }} />
           </div>
@@ -267,6 +290,7 @@ const StatsWidgets = ({ trades }) => {
             color:         streak >= 0 ? G : R,
             letterSpacing: '-0.05em',
             lineHeight:    1,
+            textShadow:    glow(streak >= 0 ? G : R),
           }}>
             {Math.abs(streak)}
           </span>
@@ -284,7 +308,7 @@ const StatsWidgets = ({ trades }) => {
                 ? 'Win Streak 🔥'
                 : 'Loss Streak ❄️'}
             </p>
-            <p style={{ fontSize: 8.5, color: '#2a2a46', margin: 0 }}>
+            <p style={{ fontSize: 8.5, color: DIM, margin: 0 }}>
               consecutive {streak >= 0 ? 'wins' : 'losses'}
             </p>
           </div>

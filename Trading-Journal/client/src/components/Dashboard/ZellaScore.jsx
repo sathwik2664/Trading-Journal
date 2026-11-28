@@ -3,10 +3,17 @@ import {
   PolarAngleAxis, ResponsiveContainer,
 } from 'recharts';
 
-const G = '#00d48a';
-const R = '#ff4560';
-const Y = '#f59e0b';
-const P = '#8b5cf6';
+// ── theme (matches CalendarView) ──────────────────────────────────────────────
+const G    = '#00ff9c';
+const R    = '#ff3b5c';
+const Y    = '#fbbf24';
+const CYAN = '#22d3ee';
+const TXT  = '#c9ffe9';
+const DIM  = '#4b7a69';
+const DIM2 = '#2b4a3f';
+const MONO = "'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace";
+
+const PANEL_BG = 'linear-gradient(160deg,rgba(9,19,16,.9),rgba(5,9,9,.94))';
 
 // ── SVG Arc Gauge (270° sweep, gap at bottom) ─────────────────────────────────
 // Circle natural start = 3 o'clock. rotate(135°) moves start to 7:30 position.
@@ -36,18 +43,18 @@ const ArcGauge = ({ score, color }) => {
         stroke={color}
         strokeWidth={STROKE + 6}
         strokeDasharray={`${filled} ${CIRC - filled}`}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         transform={`rotate(135, ${cx}, ${cy})`}
-        opacity={0.08}
+        opacity={0.1}
       />
       {/* background track */}
       <circle
         cx={cx} cy={cy} r={R_}
         fill="none"
-        stroke="rgba(255,255,255,0.06)"
+        stroke="rgba(0,255,156,0.08)"
         strokeWidth={STROKE}
         strokeDasharray={`${ARC_LEN} ${CIRC - ARC_LEN}`}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         transform={`rotate(135, ${cx}, ${cy})`}
       />
       {/* score fill */}
@@ -57,11 +64,11 @@ const ArcGauge = ({ score, color }) => {
         stroke={color}
         strokeWidth={STROKE}
         strokeDasharray={`${filled} ${CIRC - filled}`}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         transform={`rotate(135, ${cx}, ${cy})`}
         style={{
           transition: 'stroke-dasharray 1.3s cubic-bezier(.4,0,.2,1)',
-          filter: `drop-shadow(0 0 5px ${color}70)`,
+          filter: `drop-shadow(0 0 5px ${color}99)`,
         }}
       />
     </svg>
@@ -75,22 +82,28 @@ const MetricRow = ({ label, display, pct }) => (
       display: 'flex', justifyContent: 'space-between',
       marginBottom: 2,
     }}>
-      <span style={{ fontSize: 8.5, color: '#2e2e46', fontWeight: 600 }}>{label}</span>
       <span style={{
-        fontSize: 8.5, color: '#4a4a68', fontWeight: 700,
+        fontSize: 8.5, color: DIM, fontWeight: 700,
+        letterSpacing: '0.06em', textTransform: 'uppercase',
+      }}>
+        {label}
+      </span>
+      <span style={{
+        fontSize: 8.5, color: TXT, fontWeight: 700,
         fontVariantNumeric: 'tabular-nums',
       }}>
         {display}
       </span>
     </div>
     <div style={{
-      height: 2.5, background: 'rgba(255,255,255,0.04)',
-      borderRadius: 2, overflow: 'hidden',
+      height: 3, background: 'rgba(0,255,156,0.07)',
+      borderRadius: 1, overflow: 'hidden',
     }}>
       <div style={{
         height: '100%',
         width:  `${Math.min(Math.max(pct, 0), 100)}%`,
-        background: P, borderRadius: 2, opacity: 0.75,
+        background: CYAN, borderRadius: 1,
+        boxShadow: `0 0 8px ${CYAN}99`,
         transition: 'width 1s ease',
       }} />
     </div>
@@ -180,10 +193,14 @@ const ZellaScore = ({ trades }) => {
 
   return (
     <div style={{
-      background:   'linear-gradient(145deg,#12121e,#0e0e18)',
-      border:       '1px solid rgba(255,255,255,0.07)',
-      borderRadius: 16,
+      background:   PANEL_BG,
+      border:       '1px solid rgba(0,255,156,0.13)',
+      borderRadius: 4,
+      boxShadow:    'inset 0 2px 0 rgba(0,255,156,0.22)',
       padding:      '14px 16px',
+      boxSizing:    'border-box',
+      fontFamily:   MONO,
+      color:        TXT,
     }}>
 
       {/* ── header ───────────────────────────────────────────────────── */}
@@ -192,27 +209,30 @@ const ZellaScore = ({ trades }) => {
         justifyContent: 'space-between', marginBottom: 6,
       }}>
         <p style={{
-          fontSize: 9, color: '#2e2e48', fontWeight: 700,
-          letterSpacing: '0.07em', textTransform: 'uppercase', margin: 0,
+          fontSize: 9, color: G, fontWeight: 700,
+          letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0,
         }}>
-          Zella Score
+          <b style={{ color: DIM2, marginRight: 5 }}>//</b>Zella Score
         </p>
         <span style={{
           fontSize: 8.5,
-          background: 'rgba(139,92,246,0.12)',
-          color: '#a78bfa',
-          border: '1px solid rgba(139,92,246,0.22)',
-          borderRadius: 4,
+          background: 'rgba(34,211,238,0.08)',
+          color: CYAN,
+          border: '1px solid rgba(34,211,238,0.3)',
+          borderRadius: 2,
           padding: '2px 6px',
           fontWeight: 800,
-          letterSpacing: '0.06em',
+          letterSpacing: '0.1em',
         }}>
           BETA
         </span>
       </div>
 
       {/* ── arc gauge + grade ─────────────────────────────────────────── */}
-      <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', marginBottom: 2 }}>
+      <div style={{
+        position: 'relative', display: 'flex', justifyContent: 'center',
+        margin: '0 auto 2px', maxWidth: 188,
+      }}>
         <div style={{ position: 'relative', width: 118, height: 118 }}>
           <ArcGauge score={zellaScore} color={gradeColor} />
 
@@ -226,33 +246,36 @@ const ZellaScore = ({ trades }) => {
             <span style={{
               fontSize: 28, fontWeight: 900,
               color: gradeColor, letterSpacing: '-0.06em', lineHeight: 1,
+              textShadow: `0 0 14px ${gradeColor}66`,
             }}>
               {zellaScore}
             </span>
-            <span style={{ fontSize: 8, color: '#2a2a46', fontWeight: 700, letterSpacing: '0.06em' }}>
+            <span style={{ fontSize: 8, color: DIM, fontWeight: 700, letterSpacing: '0.1em' }}>
               / 100
             </span>
           </div>
         </div>
 
-        {/* grade badge — absolute top-right */}
+        {/* grade badge — absolute right */}
         <div style={{
           position: 'absolute', right: 0, top: '50%',
           transform: 'translateY(-50%)',
         }}>
           <div style={{
-            width: 38, height: 38, borderRadius: 9,
+            width: 38, height: 38, borderRadius: 3,
             background: `rgba(${
-              gradeColor === G ? '0,212,138'
-              : gradeColor === Y ? '245,158,11'
-              : '255,69,96'
-            },0.12)`,
-            border: `1px solid ${gradeColor}40`,
+              gradeColor === G ? '0,255,156'
+              : gradeColor === Y ? '251,191,36'
+              : '255,59,92'
+            },0.1)`,
+            border: `1px solid ${gradeColor}59`,
+            boxShadow: `0 0 12px ${gradeColor}33`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <span style={{
               fontSize: 20, fontWeight: 900,
               color: gradeColor, letterSpacing: '-0.04em',
+              textShadow: `0 0 10px ${gradeColor}88`,
             }}>
               {grade}
             </span>
@@ -264,16 +287,16 @@ const ZellaScore = ({ trades }) => {
       <div style={{ height: 116, marginBottom: 6 }}>
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart data={radarData} margin={{ top: 8, right: 20, bottom: 8, left: 20 }}>
-            <PolarGrid stroke="rgba(255,255,255,0.05)" />
+            <PolarGrid stroke="rgba(0,255,156,0.12)" />
             <PolarAngleAxis
               dataKey="metric"
-              tick={{ fill: '#2e2e46', fontSize: 7.5, fontWeight: 700 }}
+              tick={{ fill: DIM, fontSize: 7.5, fontWeight: 700, fontFamily: MONO }}
             />
             <Radar
               dataKey="value"
-              stroke={P}
-              fill={P}
-              fillOpacity={0.18}
+              stroke={CYAN}
+              fill={CYAN}
+              fillOpacity={0.16}
               strokeWidth={1.5}
             />
           </RadarChart>
@@ -282,7 +305,7 @@ const ZellaScore = ({ trades }) => {
 
       {/* ── score breakdown ───────────────────────────────────────────── */}
       <div style={{
-        borderTop: '1px solid rgba(255,255,255,0.05)',
+        borderTop: '1px solid rgba(0,255,156,0.1)',
         paddingTop: 10,
         display: 'flex', flexDirection: 'column', gap: 6,
       }}>

@@ -2,7 +2,6 @@ import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useSetups } from '../../hooks/useSetups';
 import { compressImage } from '../../utils/compressImage';
 import Modal from '../shared/Modal';
-import Button from '../shared/Button';
 import { MISTAKE_TAGS, POSITIVE_TAGS, TAG_META, MISTAKE_KEYS } from './tagOptions';
 
 const SYMBOL_DB = [
@@ -255,9 +254,9 @@ const applyManualSign = (raw, outcome) => {
 };
 
 const TONES = {
-  pos:  { box: 'border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 to-emerald-500/[0.02]', text: 'text-emerald-400', sub: 'text-emerald-500/60' },
-  neg:  { box: 'border-red-500/30 bg-gradient-to-br from-red-500/15 to-red-500/[0.02]',             text: 'text-red-400',     sub: 'text-red-500/60' },
-  flat: { box: 'border-gray-500/30 bg-gradient-to-br from-gray-500/15 to-gray-500/[0.02]',           text: 'text-gray-300',    sub: 'text-gray-500' },
+  pos:  { box: 'border-[#00ff9c]/40 bg-gradient-to-br from-[#00ff9c]/15 to-[#00ff9c]/[0.02] shadow-[0_0_22px_rgba(0,255,156,0.14)]', text: 'text-[#00ff9c]', sub: 'text-[#00ff9c]/60' },
+  neg:  { box: 'border-[#ff3b5c]/40 bg-gradient-to-br from-[#ff3b5c]/15 to-[#ff3b5c]/[0.02] shadow-[0_0_22px_rgba(255,59,92,0.14)]', text: 'text-[#ff3b5c]', sub: 'text-[#ff3b5c]/60' },
+  flat: { box: 'border-[#8fd9bd]/30 bg-gradient-to-br from-[#8fd9bd]/15 to-[#8fd9bd]/[0.02]', text: 'text-[#c9ffe9]', sub: 'text-[#5f9a85]' },
 };
 const toneOf = (n) => (n > 0 ? TONES.pos : n < 0 ? TONES.neg : TONES.flat);
 
@@ -367,15 +366,15 @@ const tradeToForm = (trade) => {
 };
 
 const inputCls =
-  'w-full bg-[#0b0b0d] border border-[#27272a] rounded-xl px-3 py-2.5 text-white text-sm ' +
-  'focus:outline-none focus:border-violet-500/70 focus:ring-1 focus:ring-violet-500/20 ' +
-  'placeholder-gray-600 transition-all no-spinner';
+  'w-full bg-[#050b09] border border-[#00ff9c]/20 rounded-sm px-3 py-2.5 text-white text-sm ' +
+  'focus:outline-none focus:border-[#22d3ee]/70 focus:ring-1 focus:ring-[#22d3ee]/20 ' +
+  'placeholder-[#2f5a4a] transition-all no-spinner';
 
 const Field = ({ label, children, className='' }) => (
   <div className={className}>
     {label && (
-      <label className="text-[10px] uppercase tracking-widest text-gray-500 mb-1.5 block font-medium">
-        {label}
+      <label className="atm-label">
+        <span aria-hidden="true">//</span>{label}
       </label>
     )}
     {children}
@@ -385,17 +384,17 @@ const Field = ({ label, children, className='' }) => (
 /* ── Tag chip (icon + label), used for both mistakes and positives ── */
 const TagChip = ({ tag, icon, kind, active, onClick }) => {
   const activeCls =
-    kind === 'good' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-    : kind === 'bad' ? 'bg-red-500/20 text-red-300 border-red-500/50'
-    : 'bg-violet-500/20 text-violet-300 border-violet-500/50';
+    kind === 'good' ? 'bg-[#00ff9c]/20 text-[#00ff9c] border-[#00ff9c]/50 shadow-[0_0_14px_rgba(0,255,156,0.28)]'
+    : kind === 'bad' ? 'bg-[#ff3b5c]/20 text-[#ff3b5c] border-[#ff3b5c]/50 shadow-[0_0_14px_rgba(255,59,92,0.28)]'
+    : 'bg-[#22d3ee]/20 text-[#22d3ee] border-[#22d3ee]/60 shadow-[0_0_14px_rgba(34,211,238,0.28)]';
   const hoverCls =
-    kind === 'good' ? 'hover:border-emerald-500/40'
-    : kind === 'bad' ? 'hover:border-red-500/40'
-    : 'hover:border-violet-500/40';
+    kind === 'good' ? 'hover:border-[#00ff9c]/40'
+    : kind === 'bad' ? 'hover:border-[#ff3b5c]/40'
+    : 'hover:border-[#22d3ee]/40';
   return (
     <button type="button" onClick={onClick}
-      className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-2
-        ${active ? activeCls : `bg-[#18181b] text-gray-400 border-[#27272a] ${hoverCls} hover:text-gray-200`}`}>
+      className={`px-3.5 py-2 rounded-sm text-xs font-medium border transition-all flex items-center gap-2
+        ${active ? activeCls : `bg-[#07100d] text-[#8fd9bd] border-[#00ff9c]/20 ${hoverCls} hover:text-[#e8fff6]`}`}>
       {icon && <span className="text-sm leading-none">{icon}</span>}
       <span>{tag}</span>
     </button>
@@ -415,38 +414,38 @@ const PriceLadder = ({ tp, entryPrice, sl, onChange }) => {
   const riskPct   = total ? Math.max((risk   / total) * 100, 15) : 50;
 
   const numInput = (colorCls, placeholderCls) =>
-    `w-full bg-transparent ${colorCls} text-2xl font-black focus:outline-none ${placeholderCls} no-spinner`;
+    `w-full bg-transparent ${colorCls} atm-glow text-2xl font-black focus:outline-none ${placeholderCls} no-spinner`;
 
   return (
-    <div className="flex gap-3 items-stretch">
-      <div className="flex flex-col w-1.5 rounded-full overflow-hidden flex-shrink-0" style={{ minHeight: 168 }}>
-        <div style={{ height: `${rewardPct}%`, backgroundColor: '#22c55e', opacity: 0.7, borderRadius: '4px 4px 0 0' }} />
-        <div style={{ height: `${riskPct}%`,   backgroundColor: '#ef4444', opacity: 0.7, borderRadius: '0 0 4px 4px' }} />
+    <div className="atm-hud flex gap-3 items-stretch">
+      <div className="flex flex-col w-1.5 rounded-sm overflow-hidden flex-shrink-0" style={{ minHeight: 168 }}>
+        <div style={{ height: `${rewardPct}%`, backgroundColor: '#00ff9c', opacity: 0.7, borderRadius: '4px 4px 0 0' }} />
+        <div style={{ height: `${riskPct}%`,   backgroundColor: '#ff3b5c', opacity: 0.7, borderRadius: '0 0 4px 4px' }} />
       </div>
       <div className="flex-1 flex flex-col gap-px">
         {/* TP */}
-        <div className="bg-emerald-500/8 border border-emerald-500/20 rounded-t-2xl px-4 py-3">
+        <div className="bg-[#00ff9c]/[0.08] border border-[#00ff9c]/20 rounded-t-sm px-4 py-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] uppercase tracking-widest text-emerald-500/60 font-medium">Take Profit</span>
-            {e && t ? <span className="text-emerald-500/50 text-[10px] font-semibold">+{Math.abs(t - e).toFixed(2)} pts</span> : null}
+            <span className="text-[10px] uppercase tracking-widest text-[#00ff9c]/60 font-medium">Take Profit</span>
+            {e && t ? <span className="text-[#00ff9c]/50 text-[10px] font-semibold">+{Math.abs(t - e).toFixed(2)} pts</span> : null}
           </div>
-          <input type="number" value={tp} onChange={ev => onChange('tp', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-emerald-400','placeholder-emerald-900/40')} />
+          <input type="number" value={tp} onChange={ev => onChange('tp', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-[#00ff9c]','placeholder-[#00ff9c]/20')} />
         </div>
         {/* Entry */}
-        <div className="bg-[#111116] border border-[#2a2a2e] px-4 py-3">
+        <div className="bg-[#08130f] border border-[#00ff9c]/25 px-4 py-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-medium">Entry Price *</span>
-            <span className="text-[10px] text-gray-600">required</span>
+            <span className="text-[10px] uppercase tracking-widest text-[#5f9a85] font-medium">Entry Price *</span>
+            <span className="text-[10px] text-[#4b7a69]">required</span>
           </div>
-          <input type="number" value={entryPrice} onChange={ev => onChange('entryPrice', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-white','placeholder-gray-700')} />
+          <input type="number" value={entryPrice} onChange={ev => onChange('entryPrice', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-white','placeholder-[#2b4a3f]')} />
         </div>
         {/* SL */}
-        <div className="bg-red-500/8 border border-red-500/20 rounded-b-2xl px-4 py-3">
+        <div className="bg-[#ff3b5c]/[0.08] border border-[#ff3b5c]/20 rounded-b-sm px-4 py-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] uppercase tracking-widest text-red-500/60 font-medium">Stop Loss</span>
-            {e && s ? <span className="text-red-500/50 text-[10px] font-semibold">-{Math.abs(e - s).toFixed(2)} pts</span> : null}
+            <span className="text-[10px] uppercase tracking-widest text-[#ff3b5c]/60 font-medium">Stop Loss</span>
+            {e && s ? <span className="text-[#ff3b5c]/50 text-[10px] font-semibold">-{Math.abs(e - s).toFixed(2)} pts</span> : null}
           </div>
-          <input type="number" value={sl} onChange={ev => onChange('sl', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-red-400','placeholder-red-900/40')} />
+          <input type="number" value={sl} onChange={ev => onChange('sl', ev.target.value)} onWheel={ev => ev.target.blur()} placeholder="0.00" className={numInput('text-[#ff3b5c]','placeholder-[#ff3b5c]/25')} />
         </div>
       </div>
     </div>
@@ -462,6 +461,29 @@ const LEVEL_KEYS = ['entryPrice', 'sl', 'tp'];
 */
 const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }) => {
   const isEdit = !!editingTrade;
+
+  // ── Theme the shared <Modal> frame around this form only (other modals are untouched) ──
+  const shellRef  = useRef([]);
+  const themeShell = useCallback((node) => {
+    shellRef.current.forEach(([el, cls]) => el.classList.remove(cls));
+    shellRef.current = [];
+    if (!node) return;
+    const tag = (el, cls) => { el.classList.add(cls); shellRef.current.push([el, cls]); };
+
+    // climb until the first element that holds more than the form's wrapper: that is the modal card
+    let body = node;
+    let card = node.parentElement;
+    while (card && card !== document.body && [...card.children].filter(el => el.tagName !== 'STYLE').length < 2) {
+      body = card;
+      card = card.parentElement;
+    }
+    if (!card || card === document.body) return;
+    tag(card, 'atm-shell');
+    if (body !== node) tag(body, 'atm-shell-body');
+    [...card.children]
+      .filter(el => el !== body && el.tagName !== 'STYLE')
+      .forEach(el => tag(el, 'atm-shell-head'));
+  }, []);
 
   const [form,        setForm]        = useState(freshForm);
   const [loading,     setLoading]     = useState(false);
@@ -704,7 +726,7 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
   };
 
   const typeMeta = form.tradeType ? TYPE_META[form.tradeType] : null;
-  const rrColor  = rrNum === null ? '#6b7280' : rrNum <= 0 ? '#f87171' : rrNum < 1 ? '#fb923c' : rrNum < 2 ? '#fbbf24' : '#34d399';
+  const rrColor  = rrNum === null ? '#4b7a69' : rrNum <= 0 ? '#ff3b5c' : rrNum < 1 ? '#fb923c' : rrNum < 2 ? '#fbbf24' : '#00ff9c';
 
   const signed = (n) => `${n >= 0 ? '+' : '-'}${cur}${fmtNum(Math.abs(n), inr)}`;
 
@@ -724,7 +746,15 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Edit Trade' : 'New Trade'}>
-      <div className="space-y-4 max-h-[82vh] overflow-y-auto pr-0.5 custom-scroll" onPaste={pasteHandler}>
+      <div ref={themeShell} className="atm-root space-y-4 max-h-[82vh] overflow-y-auto custom-scroll" onPaste={pasteHandler}>
+
+        <div className="atm-prompt">
+          <span className="min-w-0 truncate">
+            <b>trader@journal</b>:~$ ./trade {isEdit ? '--edit' : '--new'}{form.symbol ? ` ${form.symbol}` : ''}
+            <i className="atm-cur" aria-hidden="true" />
+          </span>
+          <span className="atm-live"><i aria-hidden="true" />REC</span>
+        </div>
 
         {/* Date */}
         <Field label="Trade Date">
@@ -745,25 +775,25 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                 className={inputCls + (typeMeta ? ' pl-9' : '') + ' uppercase'}
               />
               {typeMeta && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded-full"
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded-sm"
                   style={{ color: typeMeta.color, background: typeMeta.color + '1a', border: `1px solid ${typeMeta.color}33` }}>
                   {isOption ? 'OPTIONS' : form.tradeType.toUpperCase()}
                 </span>
               )}
             </div>
             {symOpen && symResults.length > 0 && (
-              <div className="absolute z-50 top-full mt-2 left-0 right-0 bg-[#111114] border border-[#27272a] rounded-2xl shadow-2xl overflow-hidden">
+              <div className="absolute z-50 top-full mt-2 left-0 right-0 bg-[#07100d] border border-[#00ff9c]/20 rounded-sm shadow-2xl overflow-hidden">
                 {symResults.map(r => {
                   const m = TYPE_META[r.type];
                   return (
                     <button key={r.s} type="button" onMouseDown={() => selectSymbol(r)}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#1e1e22] transition-colors text-left">
+                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#00ff9c]/10 transition-colors text-left">
                       <span className="text-lg">{m.icon}</span>
                       <div className="flex-1 min-w-0">
                         <span className="text-white text-sm font-bold">{r.s}</span>
-                        <span className="text-gray-500 text-xs ml-2 truncate">{r.label}</span>
+                        <span className="text-[#5f9a85] text-xs ml-2 truncate">{r.label}</span>
                       </div>
-                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-lg"
+                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-sm"
                         style={{ color: m.color, background: m.color + '1a' }}>{r.type}</span>
                     </button>
                   );
@@ -783,24 +813,24 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                 s === 'Call' ? '▲ Call (CE)' : '▼ Put (PE)';
               return (
                 <button key={s} type="button" onClick={() => set('side', s)}
-                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all border
+                  className={`flex-1 py-2.5 rounded-sm text-sm font-bold transition-all border
                     ${form.side === s
                       ? bullish
-                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-[0_0_18px_rgba(52,211,153,.12)]'
-                        : 'bg-red-500/20 text-red-400 border-red-500/50 shadow-[0_0_18px_rgba(248,113,113,.12)]'
-                      : 'bg-transparent text-gray-500 border-[#27272a] hover:border-gray-500 hover:text-gray-300'}`}>
+                        ? 'bg-[#00ff9c]/20 text-[#00ff9c] border-[#00ff9c]/50 shadow-[0_0_18px_rgba(0,255,156,.35)]'
+                        : 'bg-[#ff3b5c]/20 text-[#ff3b5c] border-[#ff3b5c]/50 shadow-[0_0_18px_rgba(255,59,92,.35)]'
+                      : 'bg-transparent text-[#5f9a85] border-[#00ff9c]/20 hover:border-[#00ff9c]/50 hover:text-[#c9ffe9]'}`}>
                   {label}
                 </button>
               );
             })}
           </div>
           {isOption && !form.side && (
-            <p className="text-amber-400 text-[10px] mt-1.5">
+            <p className="text-[#fbbf24] text-[10px] mt-1.5">
               Select Call or Put for this trade.
             </p>
           )}
           {isOption && (
-            <p className="text-gray-600 text-[10px] mt-1.5">
+            <p className="text-[#4b7a69] text-[10px] mt-1.5">
               Call and Put are both bought first — enter your buy premium as Entry (SL &lt; Entry &lt; TP). The exit premium is taken from your Take Profit / Stop Loss / Entry based on the outcome you pick.
             </p>
           )}
@@ -825,25 +855,25 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
 
         {/* RR Card */}
         {(form.entryPrice || form.sl || form.tp) && (
-          <div className="rounded-xl px-4 py-3 border flex items-center justify-between transition-all"
+          <div className="rounded-sm px-4 py-3 border flex items-center justify-between transition-all"
             style={{ background: rrColor + '0d', borderColor: rrColor + '30' }}>
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-gray-500 font-medium mb-0.5">Risk : Reward</div>
+              <div className="text-[10px] uppercase tracking-widest text-[#5f9a85] font-medium mb-0.5">Risk : Reward</div>
               {rrNum === null || rrNum <= 0 ? (
-                <div className="text-red-400 text-xs flex items-center gap-1.5">
+                <div className="text-[#ff3b5c] text-xs flex items-center gap-1.5">
                   ⚠ Invalid — {isOption ? 'premium must satisfy SL < Entry < TP' : `check SL/TP for ${form.side}`}
                 </div>
               ) : (
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-gray-400 text-sm">1 :</span>
-                  <span className="text-2xl font-black tabular-nums" style={{ color: rrColor }}>{rr}</span>
+                  <span className="text-[#8fd9bd] text-sm">1 :</span>
+                  <span className="atm-glow text-2xl font-black tabular-nums" style={{ color: rrColor }}>{rr}</span>
                   <span className="text-xs ml-1" style={{ color: rrColor }}>{rrNum >= 2 ? '✓ Great' : rrNum >= 1 ? 'Okay' : 'Poor'}</span>
                 </div>
               )}
             </div>
             {rrNum !== null && rrNum > 0 && (
               <div className="flex gap-1 items-end h-8">
-                <div className="w-3 rounded-sm bg-red-500/40" style={{ height: '40%' }} />
+                <div className="w-3 rounded-sm bg-[#ff3b5c]/40" style={{ height: '40%' }} />
                 <div className="w-3 rounded-sm" style={{ height: `${Math.min(rrNum * 40, 100)}%`, background: rrColor + 'aa' }} />
               </div>
             )}
@@ -854,77 +884,77 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
         <Field label="Outcome">
           <div className="flex gap-2">
             {[
-              { label:'Win',       style:'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' },
-              { label:'Loss',      style:'bg-red-500/20 text-red-400 border-red-500/50' },
-              { label:'Breakeven', style:'bg-gray-500/20 text-gray-400 border-gray-500/40' },
+              { label:'Win',       style:'bg-[#00ff9c]/20 text-[#00ff9c] border-[#00ff9c]/50 shadow-[0_0_14px_rgba(0,255,156,0.28)]' },
+              { label:'Loss',      style:'bg-[#ff3b5c]/20 text-[#ff3b5c] border-[#ff3b5c]/50 shadow-[0_0_14px_rgba(255,59,92,0.28)]' },
+              { label:'Breakeven', style:'bg-[#8fd9bd]/20 text-[#8fd9bd] border-[#00ff9c]/50/40' },
             ].map(o => (
               <button key={o.label} type="button"
                 onClick={() => pickOutcome(o.label)}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all
-                  ${form.outcome === o.label ? o.style : 'bg-transparent text-gray-500 border-[#27272a] hover:border-gray-500'}`}>
+                className={`flex-1 py-2 rounded-sm text-xs font-bold border transition-all
+                  ${form.outcome === o.label ? o.style : 'bg-transparent text-[#5f9a85] border-[#00ff9c]/20 hover:border-[#00ff9c]/50'}`}>
                 {o.label === 'Win' ? '✓ ' : o.label === 'Loss' ? '✗ ' : '→ '}{o.label}
               </button>
             ))}
           </div>
 
           {isOption && form.exitPrice !== '' && (
-            <div className="mt-2 flex items-center justify-between gap-2 bg-amber-500/8 border border-amber-500/20 rounded-xl px-3 py-2">
-              <span className="text-amber-300/80 text-[11px] leading-snug">
+            <div className="mt-2 flex items-center justify-between gap-2 bg-[#fbbf24]/[0.08] border border-[#fbbf24]/20 rounded-sm px-3 py-2">
+              <span className="text-[#fbbf24]/80 text-[11px] leading-snug">
                 Using this trade's saved exit ({cur}{form.exitPrice}). Pick an outcome or edit the levels to recalculate from Entry / TP / SL.
               </span>
               <button type="button" onClick={() => set('exitPrice', '')}
-                className="shrink-0 text-[10px] text-amber-200 hover:text-white font-semibold">
+                className="shrink-0 text-[10px] text-[#fbbf24] hover:text-white font-semibold">
                 Use levels
               </button>
             </div>
           )}
 
           {isOption && form.exitPrice === '' && (
-            <p className="text-gray-600 text-[10px] mt-1.5">
+            <p className="text-[#4b7a69] text-[10px] mt-1.5">
               {calc.exit
-                ? <>Exit auto-set to <span className="text-violet-400 font-semibold">{cur}{calc.exit}</span> ({calc.exitSource}).</>
+                ? <>Exit auto-set to <span className="text-[#22d3ee] font-semibold">{cur}{calc.exit}</span> ({calc.exitSource}).</>
                 : 'Exit comes from your levels: Win → Take Profit · Loss → Stop Loss · Breakeven → Entry.'}
             </p>
           )}
         </Field>
 
         {/* ── Risk & P&L — all automatic, with an optional override at the bottom ── */}
-        <div className="bg-[#0b0b0d] border border-[#27272a] rounded-2xl p-4 space-y-3.5">
+        <div className="atm-hud atm-panel border border-[#00ff9c]/20 rounded-sm p-4 space-y-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-medium">Risk & P&L</span>
-            {isOption && <span className="text-[10px] text-gray-600">{optionCfg.exchange} options · auto</span>}
+            <span className="text-[10px] uppercase tracking-widest text-[#5f9a85] font-medium"><span aria-hidden="true" className="text-[#2b4a3f] mr-1.5">//</span>Risk & P&L</span>
+            {isOption && <span className="text-[10px] text-[#4b7a69]">{optionCfg.exchange} options · auto</span>}
           </div>
 
           {/* Risk amount: auto for options, one input for other markets (needed for position sizing) */}
           {isOption ? (
             <div>
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-red-500/60 mb-0.5">Risk Amount · auto</p>
-                  <p className="text-red-400 font-black text-lg tabular-nums">
+                <div className="rounded-sm border border-[#ff3b5c]/20 bg-[#ff3b5c]/[0.06] p-3">
+                  <p className="text-[10px] uppercase tracking-wider text-[#ff3b5c]/60 mb-0.5">Risk Amount · auto</p>
+                  <p className="text-[#ff3b5c] font-black text-lg tabular-nums">
                     {calc.risk !== null ? `₹${fmt(calc.risk)}` : '—'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-emerald-500/60 mb-0.5">Reward · auto</p>
-                  <p className="text-emerald-400 font-black text-lg tabular-nums">
+                <div className="rounded-sm border border-[#00ff9c]/20 bg-[#00ff9c]/[0.06] p-3">
+                  <p className="text-[10px] uppercase tracking-wider text-[#00ff9c]/60 mb-0.5">Reward · auto</p>
+                  <p className="text-[#00ff9c] font-black text-lg tabular-nums">
                     {calc.reward !== null ? `₹${fmt(calc.reward)}` : '—'}
                   </p>
                 </div>
               </div>
-              <p className="text-gray-600 text-[10px] mt-1.5">
-                {calc.qty ? <>Qty {form.lots} × {form.lotSize} = <span className="text-gray-400 font-semibold">{calc.qty}</span> · </> : null}
+              <p className="text-[#4b7a69] text-[10px] mt-1.5">
+                {calc.qty ? <>Qty {form.lots} × {form.lotSize} = <span className="text-[#8fd9bd] font-semibold">{calc.qty}</span> · </> : null}
                 From Entry → SL / TP, before charges.
               </p>
             </div>
           ) : (
             <div>
-              <label className="text-[10px] text-gray-500 uppercase tracking-widest block mb-1.5">Risk Amount ({cur})</label>
+              <label className="text-[10px] text-[#5f9a85] uppercase tracking-widest block mb-1.5">Risk Amount ({cur})</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-bold">{cur}</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f9a85] text-sm font-bold">{cur}</span>
                 <input type="number" value={form.riskAmount} onChange={e => set('riskAmount', e.target.value)} onWheel={e => e.target.blur()} placeholder="How much are you risking?" className={inputCls + ' pl-7'} />
               </div>
-              <p className="text-gray-600 text-[10px] mt-1">
+              <p className="text-[#4b7a69] text-[10px] mt-1">
                 Position size for this market — profit and loss are calculated from this and your Entry / SL / TP.
               </p>
             </div>
@@ -932,12 +962,12 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
 
           {/* Calculated result */}
           {form.outcome && calc.pnl !== null ? (
-            <div className={`rounded-2xl border p-4 flex items-center justify-between ${resultTone.box}`}>
+            <div className={`rounded-sm border p-4 flex items-center justify-between ${resultTone.box}`}>
               <div>
                 <p className={`text-[10px] uppercase tracking-widest mb-1 ${resultTone.sub}`}>
                   Calculated P&L{isOption ? ' · net of charges' : ''}
                 </p>
-                <p className={`font-black text-3xl tabular-nums ${resultTone.text}`}>{signed(calc.pnl)}</p>
+                <p className={`atm-glow font-black text-3xl tabular-nums ${resultTone.text}`}>{signed(calc.pnl)}</p>
               </div>
               <div className={`text-right text-[11px] ${resultTone.sub}`}>
                 {isOption
@@ -952,53 +982,53 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
               </div>
             </div>
           ) : form.outcome ? (
-            <div className="rounded-xl border border-dashed border-[#2a2a2e] px-3 py-3 text-center">
-              <p className="text-gray-500 text-xs">
+            <div className="rounded-sm border border-dashed border-[#00ff9c]/25 px-3 py-3 text-center">
+              <p className="text-[#5f9a85] text-xs">
                 {missing.length
-                  ? <>Add <span className="text-violet-400 font-semibold">{missing.join(', ')}</span> to calculate the P&L.</>
+                  ? <>Add <span className="text-[#22d3ee] font-semibold">{missing.join(', ')}</span> to calculate the P&L.</>
                   : 'P&L will be calculated once the levels are valid.'}
               </p>
             </div>
           ) : (scenarios.win !== null || scenarios.loss !== null) ? (
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-emerald-500/8 border border-emerald-500/20 rounded-xl p-2.5 text-center">
-                <p className="text-emerald-500/50 text-[10px] uppercase tracking-wider mb-1">If Win</p>
-                <p className="text-emerald-400 font-black text-base tabular-nums">{scenarios.win !== null ? signed(scenarios.win) : '—'}</p>
+              <div className="bg-[#00ff9c]/[0.08] border border-[#00ff9c]/20 rounded-sm p-2.5 text-center">
+                <p className="text-[#00ff9c]/50 text-[10px] uppercase tracking-wider mb-1">If Win</p>
+                <p className="text-[#00ff9c] font-black text-base tabular-nums">{scenarios.win !== null ? signed(scenarios.win) : '—'}</p>
               </div>
-              <div className="bg-red-500/8 border border-red-500/20 rounded-xl p-2.5 text-center">
-                <p className="text-red-500/50 text-[10px] uppercase tracking-wider mb-1">If Loss</p>
-                <p className="text-red-400 font-black text-base tabular-nums">{scenarios.loss !== null ? signed(scenarios.loss) : '—'}</p>
+              <div className="bg-[#ff3b5c]/[0.08] border border-[#ff3b5c]/20 rounded-sm p-2.5 text-center">
+                <p className="text-[#ff3b5c]/50 text-[10px] uppercase tracking-wider mb-1">If Loss</p>
+                <p className="text-[#ff3b5c] font-black text-base tabular-nums">{scenarios.loss !== null ? signed(scenarios.loss) : '—'}</p>
               </div>
             </div>
           ) : (
-            <p className="text-gray-600 text-xs text-center py-1">
+            <p className="text-[#4b7a69] text-xs text-center py-1">
               Fill your levels{isOption ? ' and lots' : ' and risk amount'}, then pick an outcome — the P&L is calculated automatically.
             </p>
           )}
 
           {/* Options: charges breakdown */}
           {isOption && calc.charges && (
-            <div className="rounded-xl border border-[#1f1f23] overflow-hidden">
+            <div className="rounded-sm border border-[#00ff9c]/15 overflow-hidden">
               <button type="button" onClick={() => setShowCharges(v => !v)}
-                className="w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-[#111114] transition-colors">
-                <span className="text-gray-400 font-semibold">
-                  Total charges <span className="text-orange-400 font-bold tabular-nums ml-1">₹{fmt(calc.charges.total)}</span>
+                className="w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-[#07100d] transition-colors">
+                <span className="text-[#8fd9bd] font-semibold">
+                  Total charges <span className="text-[#fbbf24] font-bold tabular-nums ml-1">₹{fmt(calc.charges.total)}</span>
                 </span>
-                <span className="text-gray-500 text-[10px]">{showCharges ? 'Hide ▲' : 'Breakdown ▼'}</span>
+                <span className="text-[#5f9a85] text-[10px]">{showCharges ? 'Hide ▲' : 'Breakdown ▼'}</span>
               </button>
               {showCharges && (
-                <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-[#1f1f23]">
-                  <div className="flex items-center justify-between text-[11px] text-gray-500 pb-1">
+                <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-[#00ff9c]/15">
+                  <div className="flex items-center justify-between text-[11px] text-[#5f9a85] pb-1">
                     <span>Turnover</span>
-                    <span className="text-gray-300 font-semibold tabular-nums">₹{fmt(calc.charges.buyTurnover + calc.charges.sellTurnover)}</span>
+                    <span className="text-[#c9ffe9] font-semibold tabular-nums">₹{fmt(calc.charges.buyTurnover + calc.charges.sellTurnover)}</span>
                   </div>
                   {chargeRows.map(([label, amt]) => (
                     <div key={label} className="flex items-center justify-between text-xs">
-                      <span className="text-gray-500">{label}</span>
-                      <span className="text-gray-300 tabular-nums">₹{fmt(amt)}</span>
+                      <span className="text-[#5f9a85]">{label}</span>
+                      <span className="text-[#c9ffe9] tabular-nums">₹{fmt(amt)}</span>
                     </div>
                   ))}
-                  <p className="text-gray-700 text-[10px] pt-1">
+                  <p className="text-[#3d6355] text-[10px] pt-1">
                     Assumes you sold before expiry. An in-the-money option left to be exercised attracts STT on intrinsic value instead.
                   </p>
                 </div>
@@ -1007,21 +1037,21 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
           )}
 
           {/* Overall total — editable override */}
-          <div className="border-t border-[#1f1f23] pt-3">
+          <div className="border-t border-[#00ff9c]/15 pt-3">
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[10px] text-gray-500 uppercase tracking-widest block">
+              <label className="text-[10px] text-[#5f9a85] uppercase tracking-widest block">
                 Overall Total P&L ({cur})
-                <span className="ml-2 normal-case text-gray-600">edit to override</span>
+                <span className="ml-2 normal-case text-[#4b7a69]">edit to override</span>
               </label>
               {form.manualPnl !== '' && (
                 <button type="button" onClick={() => set('manualPnl', '')}
-                  className="text-[10px] text-violet-400 hover:text-violet-300 font-semibold">
+                  className="text-[10px] text-[#22d3ee] hover:text-[#22d3ee] font-semibold">
                   ↺ Reset to auto
                 </button>
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-bold">{cur}</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f9a85] text-sm font-bold">{cur}</span>
               <input
                 type="number"
                 value={form.manualPnl}
@@ -1031,9 +1061,9 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                 className={inputCls + ' pl-7 text-lg font-bold'}
               />
             </div>
-            <p className="text-gray-600 text-[10px] mt-1">
+            <p className="text-[#4b7a69] text-[10px] mt-1">
               {overridden && finalPnl !== null
-                ? <>Will be saved as <span className={`font-semibold ${finalPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{signed(finalPnl)}</span>
+                ? <>Will be saved as <span className={`font-semibold ${finalPnl >= 0 ? 'text-[#00ff9c]' : 'text-[#ff3b5c]'}`}>{signed(finalPnl)}</span>
                     {calc.pnl !== null && <> · calculated was {signed(calc.pnl)}</>}</>
                 : 'Leave blank to use the calculated total · for Win / Loss the sign follows your outcome (type a minus to force a negative).'}
             </p>
@@ -1045,10 +1075,10 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
           <div className="flex flex-wrap gap-1.5">
             {TIMEFRAMES.map(tf => (
               <button key={tf} type="button" onClick={() => set('timeframe', form.timeframe === tf ? '' : tf)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all
+                className={`px-3 py-1.5 rounded-sm text-xs font-semibold border transition-all
                   ${form.timeframe === tf
-                    ? 'bg-violet-600/30 text-violet-300 border-violet-500/50'
-                    : 'bg-transparent text-gray-500 border-[#27272a] hover:border-gray-500 hover:text-gray-200'}`}>
+                    ? 'bg-[#22d3ee]/20 text-[#22d3ee] border-[#22d3ee]/60 shadow-[0_0_14px_rgba(34,211,238,0.28)]'
+                    : 'bg-transparent text-[#5f9a85] border-[#00ff9c]/20 hover:border-[#00ff9c]/50 hover:text-[#e8fff6]'}`}>
                 {tf}
               </button>
             ))}
@@ -1064,8 +1094,8 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                 <button key={s.name} type="button"
                   title={s.hours}
                   onClick={() => set('session', active ? '' : s.name)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5
-                    ${active ? '' : 'bg-transparent text-gray-500 border-[#27272a] hover:border-gray-500 hover:text-gray-200'}`}
+                  className={`px-3 py-1.5 rounded-sm text-xs font-semibold border transition-all flex items-center gap-1.5
+                    ${active ? '' : 'bg-transparent text-[#5f9a85] border-[#00ff9c]/20 hover:border-[#00ff9c]/50 hover:text-[#e8fff6]'}`}
                   style={active ? {
                     color: s.color,
                     background: s.color + '22',
@@ -1077,7 +1107,7 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
               );
             })}
           </div>
-          <p className="text-gray-600 text-[10px] mt-1.5">
+          <p className="text-[#4b7a69] text-[10px] mt-1.5">
             {form.session
               ? `${form.session} session · ${SESSIONS.find(s => s.name === form.session)?.hours}`
               : 'Which market session did you take this trade in? (optional)'}
@@ -1091,52 +1121,52 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
               <button type="button"
                 onClick={() => setStratPicker(p => !p)}
                 className={`flex-1 ${inputCls} text-left flex items-center justify-between`}>
-                <span className={form.strategy ? 'text-white' : 'text-gray-600'}>
+                <span className={form.strategy ? 'text-white' : 'text-[#4b7a69]'}>
                   {form.strategy || 'Select strategy…'}
                 </span>
-                <span className="text-gray-500 text-xs ml-2">{stratPicker ? '▲' : '▼'}</span>
+                <span className="text-[#5f9a85] text-xs ml-2">{stratPicker ? '▲' : '▼'}</span>
               </button>
               {form.strategy && (
                 <button type="button"
                   onClick={() => set('strategy', '')}
                   title="Clear strategy"
-                  className="px-3 py-2 bg-[#0b0b0d] border border-[#27272a] rounded-xl text-gray-500 hover:text-red-400 hover:border-red-500/40 text-sm transition-all">
+                  className="px-3 py-2 bg-[#050b09] border border-[#00ff9c]/20 rounded-sm text-[#5f9a85] hover:text-[#ff3b5c] hover:border-[#ff3b5c]/40 text-sm transition-all">
                   ✕
                 </button>
               )}
               <button type="button"
                 onClick={() => refresh()}
                 title="Sync setups from Playbook"
-                className="px-3 py-2 bg-[#0b0b0d] border border-[#27272a] rounded-xl text-gray-500 hover:text-violet-400 hover:border-violet-500/40 text-sm transition-all">
+                className="px-3 py-2 bg-[#050b09] border border-[#00ff9c]/20 rounded-sm text-[#5f9a85] hover:text-[#22d3ee] hover:border-[#22d3ee]/40 text-sm transition-all">
                 ⟳
               </button>
             </div>
 
             {stratPicker && (
-              <div className="bg-[#111114] border border-[#27272a] rounded-2xl p-3 space-y-3">
+              <div className="bg-[#07100d] border border-[#00ff9c]/20 rounded-sm p-3 space-y-3">
 
                 {/* ── Sync status / error ── */}
                 {setupsError && (
-                  <div className="flex items-start gap-2 bg-red-500/8 border border-red-500/20 rounded-xl px-3 py-2">
-                    <span className="text-red-400 text-[11px] flex-1 leading-snug">Couldn't sync Playbook: {setupsError}</span>
-                    <button type="button" onClick={() => refresh()} className="text-[10px] text-red-300 hover:text-white font-semibold">Retry</button>
+                  <div className="flex items-start gap-2 bg-[#ff3b5c]/[0.08] border border-[#ff3b5c]/20 rounded-sm px-3 py-2">
+                    <span className="text-[#ff3b5c] text-[11px] flex-1 leading-snug">Couldn't sync Playbook: {setupsError}</span>
+                    <button type="button" onClick={() => refresh()} className="text-[10px] text-[#ff3b5c] hover:text-white font-semibold">Retry</button>
                   </div>
                 )}
                 {setupsLoading && (
-                  <p className="text-gray-500 text-[11px] px-1">Loading Playbook setups…</p>
+                  <p className="text-[#5f9a85] text-[11px] px-1">Loading Playbook setups…</p>
                 )}
 
                 {/* ── Playbook setups grouped by category ── */}
                 {hasPlaybookSetups && (
                   <>
                     <div className="flex items-center gap-2 px-1">
-                      <span className="text-[10px] uppercase tracking-widest text-violet-400/80 font-semibold">📖 Playbook</span>
-                      <div className="flex-1 h-px bg-violet-500/15" />
+                      <span className="text-[10px] uppercase tracking-widest text-[#22d3ee]/80 font-semibold">📖 Playbook</span>
+                      <div className="flex-1 h-px bg-[#22d3ee]/15" />
                     </div>
 
                     {Object.entries(groupedSetups).map(([cat, items]) => (
                       <div key={cat}>
-                        <div className="text-[10px] uppercase tracking-widest text-gray-500 font-medium mb-1.5 px-1">
+                        <div className="text-[10px] uppercase tracking-widest text-[#5f9a85] font-medium mb-1.5 px-1">
                           {cat}
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -1144,10 +1174,10 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                             <button key={s._id} type="button"
                               onClick={() => { set('strategy', s.name); setStratPicker(false); }}
                               title={s.description || s.name}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all
+                              className={`px-3 py-1.5 rounded-sm text-xs font-medium border transition-all
                                 ${form.strategy === s.name
-                                  ? 'bg-violet-600/30 text-violet-300 border-violet-500/50'
-                                  : 'bg-[#18181b] text-gray-400 border-[#27272a] hover:border-violet-500/40 hover:text-gray-200'}`}>
+                                  ? 'bg-[#22d3ee]/20 text-[#22d3ee] border-[#22d3ee]/60 shadow-[0_0_14px_rgba(34,211,238,0.28)]'
+                                  : 'bg-[#07100d] text-[#8fd9bd] border-[#00ff9c]/20 hover:border-[#22d3ee]/40 hover:text-[#e8fff6]'}`}>
                               {s.name}
                             </button>
                           ))}
@@ -1162,18 +1192,18 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                   <div>
                     {hasPlaybookSetups && (
                       <div className="flex items-center gap-2 px-1">
-                        <span className="text-[10px] uppercase tracking-widest text-gray-500/60 font-semibold">Other</span>
-                        <div className="flex-1 h-px bg-[#27272a]" />
+                        <span className="text-[10px] uppercase tracking-widest text-[#5f9a85]/60 font-semibold">Other</span>
+                        <div className="flex-1 h-px bg-[#00ff9c]/20" />
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {localOnly.map(s => (
                         <button key={s} type="button"
                           onClick={() => { set('strategy', s); setStratPicker(false); }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all
+                          className={`px-3 py-1.5 rounded-sm text-xs font-medium border transition-all
                             ${form.strategy === s
-                              ? 'bg-violet-600/30 text-violet-300 border-violet-500/50'
-                              : 'bg-[#18181b] text-gray-400 border-[#27272a] hover:border-gray-500 hover:text-gray-200'}`}>
+                              ? 'bg-[#22d3ee]/20 text-[#22d3ee] border-[#22d3ee]/60 shadow-[0_0_14px_rgba(34,211,238,0.28)]'
+                              : 'bg-[#07100d] text-[#8fd9bd] border-[#00ff9c]/20 hover:border-[#00ff9c]/50 hover:text-[#e8fff6]'}`}>
                           {s}
                         </button>
                       ))}
@@ -1184,9 +1214,9 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
                 {/* ── Empty state ── */}
                 {!setupsLoading && !hasPlaybookSetups && !hasLocalOnly && (
                   <div className="text-center py-4 space-y-1">
-                    <p className="text-gray-500 text-xs">No strategies yet.</p>
-                    <p className="text-gray-600 text-[10px]">
-                      Add setups in the <span className="text-violet-400">Playbook</span> page — they appear here automatically.
+                    <p className="text-[#5f9a85] text-xs">No strategies yet.</p>
+                    <p className="text-[#4b7a69] text-[10px]">
+                      Add setups in the <span className="text-[#22d3ee]">Playbook</span> page — they appear here automatically.
                     </p>
                   </div>
                 )}
@@ -1199,12 +1229,12 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
         <Field label="Did you follow all your rules?">
           <div className="flex gap-2">
             {[
-              { label: 'Yes', icon: '✓', style: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' },
-              { label: 'No',  icon: '✗', style: 'bg-red-500/20 text-red-400 border-red-500/50' },
+              { label: 'Yes', icon: '✓', style: 'bg-[#00ff9c]/20 text-[#00ff9c] border-[#00ff9c]/50 shadow-[0_0_14px_rgba(0,255,156,0.28)]' },
+              { label: 'No',  icon: '✗', style: 'bg-[#ff3b5c]/20 text-[#ff3b5c] border-[#ff3b5c]/50 shadow-[0_0_14px_rgba(255,59,92,0.28)]' },
             ].map(o => (
               <button key={o.label} type="button" onClick={() => setFollowedRules(o.label)}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all
-                  ${form.followedRules === o.label ? o.style : 'bg-transparent text-gray-500 border-[#27272a] hover:border-gray-500'}`}>
+                className={`flex-1 py-2 rounded-sm text-xs font-bold border transition-all
+                  ${form.followedRules === o.label ? o.style : 'bg-transparent text-[#5f9a85] border-[#00ff9c]/20 hover:border-[#00ff9c]/50'}`}>
                 {o.icon} {o.label}
               </button>
             ))}
@@ -1214,13 +1244,13 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
         {/* Screenshot */}
         <Field label="Trade Screenshot">
           {form.screenshot ? (
-            <div className="relative rounded-xl overflow-hidden border border-[#27272a] group">
+            <div className="relative rounded-sm overflow-hidden border border-[#00ff9c]/20 group">
               <img src={form.screenshot.previewUrl} alt="Trade screenshot" className="w-full max-h-52 object-cover" />
               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                <button type="button" onClick={() => fileRef.current?.click()} className="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg backdrop-blur-sm">Replace</button>
-                <button type="button" onClick={() => set('screenshot', null)} className="text-xs bg-red-500/20 hover:bg-red-500/40 text-red-400 px-3 py-1.5 rounded-lg backdrop-blur-sm">Remove</button>
+                <button type="button" onClick={() => fileRef.current?.click()} className="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-sm backdrop-blur-sm">Replace</button>
+                <button type="button" onClick={() => set('screenshot', null)} className="text-xs bg-[#ff3b5c]/20 hover:bg-[#ff3b5c]/40 text-[#ff3b5c] px-3 py-1.5 rounded-sm backdrop-blur-sm">Remove</button>
               </div>
-              <div className="absolute bottom-2 right-2 bg-black/60 text-gray-300 text-[10px] px-2 py-1 rounded-md backdrop-blur-sm">
+              <div className="absolute bottom-2 right-2 bg-black/60 text-[#c9ffe9] text-[10px] px-2 py-1 rounded-sm backdrop-blur-sm">
                 {form.screenshot.sizeKB ? `${form.screenshot.sizeKB} KB` : 'Saved'}
               </div>
             </div>
@@ -1230,12 +1260,12 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
               onDragLeave={() => setImgDrag(false)}
               onDrop={handleDrop}
               onClick={() => fileRef.current?.click()}
-              className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all
-                ${imgDrag ? 'border-violet-500/70 bg-violet-500/5' : 'border-[#27272a] hover:border-violet-500/40 hover:bg-violet-500/5'}`}>
+              className={`border-2 border-dashed rounded-sm p-6 text-center cursor-pointer transition-all
+                ${imgDrag ? 'border-[#22d3ee]/70 bg-[#22d3ee]/5' : 'border-[#00ff9c]/20 hover:border-[#22d3ee]/40 hover:bg-[#22d3ee]/5'}`}>
               <div className="text-3xl mb-2">📸</div>
-              <p className="text-gray-300 text-sm font-medium">Drop image here</p>
-              <p className="text-gray-500 text-xs mt-1">or click to browse · or paste <span className="text-violet-400">Ctrl+V</span></p>
-              <p className="text-gray-700 text-[10px] mt-2">Stored securely in MongoDB</p>
+              <p className="text-[#c9ffe9] text-sm font-medium">Drop image here</p>
+              <p className="text-[#5f9a85] text-xs mt-1">or click to browse · or paste <span className="text-[#22d3ee]">Ctrl+V</span></p>
+              <p className="text-[#3d6355] text-[10px] mt-2">Stored securely in MongoDB</p>
             </div>
           )}
           <input ref={fileRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -1245,10 +1275,10 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
         <Field label="Tags">
           <div className="space-y-3">
             {/* Mistakes */}
-            <div className="bg-red-500/5 border border-red-500/15 rounded-2xl p-3">
-              <p className="text-[10px] uppercase tracking-widest text-red-400/80 font-semibold mb-2.5">
-                What went wrong? <span className="normal-case tracking-normal font-normal text-gray-600">(select all that apply)</span>
-                {selectedMistakes > 0 && <span className="ml-2 text-red-300">· {selectedMistakes}</span>}
+            <div className="bg-[#ff3b5c]/5 border border-[#ff3b5c]/15 rounded-sm p-3">
+              <p className="text-[10px] uppercase tracking-widest text-[#ff3b5c]/80 font-semibold mb-2.5">
+                What went wrong? <span className="normal-case tracking-normal font-normal text-[#4b7a69]">(select all that apply)</span>
+                {selectedMistakes > 0 && <span className="ml-2 text-[#ff3b5c]">· {selectedMistakes}</span>}
               </p>
               <div className="flex flex-wrap gap-2">
                 {MISTAKE_TAGS.map(m => (
@@ -1259,10 +1289,10 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
             </div>
 
             {/* Positives */}
-            <div className="bg-emerald-500/5 border border-emerald-500/15 rounded-2xl p-3">
-              <p className="text-[10px] uppercase tracking-widest text-emerald-400/80 font-semibold mb-2.5">
-                What went right? <span className="normal-case tracking-normal font-normal text-gray-600">(select all that apply)</span>
-                {selectedPositives > 0 && <span className="ml-2 text-emerald-300">· {selectedPositives}</span>}
+            <div className="bg-[#00ff9c]/5 border border-[#00ff9c]/15 rounded-sm p-3">
+              <p className="text-[10px] uppercase tracking-widest text-[#00ff9c]/80 font-semibold mb-2.5">
+                What went right? <span className="normal-case tracking-normal font-normal text-[#4b7a69]">(select all that apply)</span>
+                {selectedPositives > 0 && <span className="ml-2 text-[#00ff9c]">· {selectedPositives}</span>}
               </p>
               <div className="flex flex-wrap gap-2">
                 {POSITIVE_TAGS.map(p => (
@@ -1274,9 +1304,9 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
 
             {/* Older custom tags (kept so nothing is lost; click to remove) */}
             {extraTags.length > 0 && (
-              <div className="bg-[#0b0b0d] border border-[#27272a] rounded-2xl p-3">
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold mb-2.5">
-                  Other tags <span className="normal-case tracking-normal font-normal text-gray-600">(click to remove)</span>
+              <div className="bg-[#050b09] border border-[#00ff9c]/20 rounded-sm p-3">
+                <p className="text-[10px] uppercase tracking-widest text-[#5f9a85] font-semibold mb-2.5">
+                  Other tags <span className="normal-case tracking-normal font-normal text-[#4b7a69]">(click to remove)</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {extraTags.map(t => (
@@ -1294,30 +1324,119 @@ const AddTradeModal = ({ isOpen, onClose, onAdd, onUpdate, editingTrade = null }
         </Field>
 
         {/* Actions */}
-        <div className="flex gap-3 pt-1 pb-1">
-          <Button variant="secondary" className="flex-1" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button className="flex-1" onClick={handleSubmit} disabled={loading}>
+        <div className="atm-actions">
+          <button type="button" className="atm-action atm-cancel" onClick={handleCancel}>
+            ✕ Cancel
+          </button>
+          <button type="button" className="atm-action atm-save" onClick={handleSubmit} disabled={loading}>
             {loading
               ? <span className="flex items-center justify-center gap-2">
-                  <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-[#04080a]/30 border-t-[#04080a] animate-spin" />
                   Saving…
                 </span>
-              : isEdit ? 'Update Trade' : 'Save Trade'
+              : isEdit ? '▶ Update Trade' : '▶ Save Trade'
             }
-          </Button>
+          </button>
         </div>
       </div>
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
+        @keyframes atm-blink { 50% { opacity: 0; } }
+        @keyframes atm-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,59,92,.6); } 50% { box-shadow: 0 0 0 4px rgba(255,59,92,0); } }
+
+        .atm-root { position: relative; padding: 2px 6px 0 2px; color: #c9ffe9; color-scheme: dark; }
+
+        /* ── modal frame ── */
+        .atm-shell {
+          background:
+            radial-gradient(520px 260px at 0% 0%, rgba(0,255,156,.11), transparent 70%),
+            radial-gradient(420px 240px at 100% 0%, rgba(34,211,238,.07), transparent 70%),
+            linear-gradient(rgba(0,255,156,.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,255,156,.035) 1px, transparent 1px),
+            #04080a !important;
+          background-size: auto, auto, 32px 32px, 32px 32px, auto !important;
+          border: 1px solid rgba(0,255,156,.35) !important;
+          border-radius: 4px !important;
+          box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 44px rgba(0,255,156,.16), 0 32px 96px rgba(0,0,0,.8) !important;
+          scrollbar-width: thin; scrollbar-color: #2b4a3f transparent;
+        }
+        .atm-shell-body { background: transparent !important; }
+        .atm-shell-head {
+          background: linear-gradient(90deg, rgba(0,255,156,.1), rgba(0,255,156,.015)) #04080a !important;
+          border-color: rgba(0,255,156,.22) !important;
+          font-family: 'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace;
+        }
+        .atm-shell-head :is(h1,h2,h3,h4) {
+          color: #00ff9c !important; font-family: inherit; font-weight: 800; text-transform: uppercase;
+          letter-spacing: .14em; text-shadow: 0 0 14px rgba(0,255,156,.55);
+        }
+        .atm-shell-head :is(h1,h2,h3,h4)::before { content: '//'; margin-right: 8px; color: #2b4a3f; text-shadow: none; }
+        .atm-shell-head button {
+          color: #5f9a85 !important; border: 1px solid rgba(0,255,156,.2); border-radius: 3px;
+          display: inline-flex; align-items: center; justify-content: center; min-width: 30px; min-height: 30px;
+          transition: all .15s;
+        }
+        .atm-shell-head button:hover {
+          color: #ff3b5c !important; border-color: rgba(255,59,92,.55); background: rgba(255,59,92,.1);
+          box-shadow: 0 0 14px rgba(255,59,92,.25);
+        }
+
+        .atm-root, .atm-root button, .atm-root input, .atm-root textarea {
+          font-family: 'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace;
+        }
+        .atm-root ::selection { background: #00ff9c; color: #04080a; }
+        .atm-root button { transition: all .15s; }
+        .atm-root button:hover:not(:disabled) { filter: brightness(1.2); }
+        .atm-root button:active:not(:disabled) { transform: scale(.98); }
+        .atm-root button:focus-visible { outline: 1px solid #22d3ee; outline-offset: 2px; }
+        .atm-root input:not([type="file"]):focus-visible, .atm-root textarea:focus-visible { caret-color: #00ff9c; }
+        .atm-root input[type="date"]::-webkit-calendar-picker-indicator {
+          cursor: pointer; filter: invert(70%) sepia(80%) saturate(600%) hue-rotate(90deg);
+        }
+
+        .atm-prompt {
+          display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px;
+          font-size: 10.5px; color: #5f9a85; background: rgba(0,255,156,.05);
+          border: 1px solid rgba(0,255,156,.18); border-radius: 3px;
+        }
+        .atm-prompt b { color: #00ff9c; }
+        .atm-cur { display: inline-block; width: 6px; height: 11px; margin-left: 5px; vertical-align: -1px;
+          background: #00ff9c; box-shadow: 0 0 6px #00ff9c; animation: atm-blink 1s steps(1) infinite; }
+        .atm-live { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: #ff3b5c; font-weight: 800; letter-spacing: .12em; font-size: 9px; }
+        .atm-live i { width: 6px; height: 6px; border-radius: 50%; background: #ff3b5c; animation: atm-pulse 1.6s ease-in-out infinite; }
+
+        .atm-label { display: block; margin-bottom: 6px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #5f9a85; }
+        .atm-label span { margin-right: 6px; color: #00ff9c; }
+
+        .atm-hud { position: relative; }
+        .atm-hud::before, .atm-hud::after { content: ''; position: absolute; width: 11px; height: 11px; border: 0 solid #00ff9c; pointer-events: none; z-index: 2; }
+        .atm-hud::before { top: -2px; left: -2px; border-top-width: 2px; border-left-width: 2px; }
+        .atm-hud::after  { bottom: -2px; right: -2px; border-bottom-width: 2px; border-right-width: 2px; }
+        .atm-panel { background: linear-gradient(160deg, rgba(9,19,16,.95), rgba(5,9,9,.97)); }
+        .atm-glow { text-shadow: 0 0 14px color-mix(in srgb, currentColor 60%, transparent); }
+
+        .atm-actions {
+          position: sticky; bottom: 0; z-index: 20; display: flex; gap: 10px; margin-right: -4px; padding: 12px 4px 4px 0;
+          background: linear-gradient(to top, #04080a 75%, rgba(4,8,10,0));
+        }
+        .atm-action { flex: 1; padding: 11px 14px; border-radius: 3px; border: 1px solid; cursor: pointer;
+          font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .atm-cancel { color: #5f9a85; border-color: rgba(0,255,156,.2); background: #050b09; }
+        .atm-cancel:hover { color: #ff3b5c; border-color: rgba(255,59,92,.5); box-shadow: 0 0 14px rgba(255,59,92,.2); }
+        .atm-save { color: #04080a; border-color: #00ff9c; background: #00ff9c; box-shadow: 0 0 18px rgba(0,255,156,.35); }
+        .atm-save:hover:not(:disabled) { box-shadow: 0 0 28px rgba(0,255,156,.6); }
+        .atm-save:disabled { opacity: .6; cursor: wait; }
+
         .no-spinner::-webkit-outer-spin-button,
         .no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .no-spinner { -moz-appearance: textfield; }
         .custom-scroll::-webkit-scrollbar { width: 3px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 99px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #444; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #2b4a3f; border-radius: 99px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #00ff9c; }
+
+        @media (prefers-reduced-motion: reduce) { .atm-cur, .atm-live i { animation: none; } }
       `}</style>
     </Modal>
   );
